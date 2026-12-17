@@ -3,7 +3,7 @@
 import { useState, useCallback } from "react";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
-import { Badge, TierBadge } from "@/components/ui/Badge";
+import { Badge, TierBadge, type BadgeProps } from "@/components/ui/Badge";
 
 interface TierFilterProps {
   selectedTier: "ALL" | "CASUAL" | "OCCASION" | "LUXURY";

@@ -13,7 +13,7 @@ import {
   XMarkIcon
 } from "@heroicons/react/24/outline";
 import { bookingService, garmentService } from "@/lib/services";
-import { useBookings } from "@/hooks/useBookings";
+import { useBookings, useBooking } from "@/hooks/useBookings";
 import { useDeliveryFee } from "@/hooks/useDeliveryFee";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -28,7 +28,7 @@ interface CheckoutPageProps {
 export default function CheckoutPage({ params }: CheckoutPageProps) {
   const { bookingId } = params;
   const router = useRouter();
-  const { booking, loading: bookingLoading, error: bookingError } = useBooking(bookingId);
+  const { data: booking, loading: bookingLoading, error: bookingError } = useBooking(bookingId);
   const { calculate, breakdown, loading: deliveryLoading } = useDeliveryFee();
 
   const [step, setStep] = useState<"details" | "payment" | "confirmation">("details");
@@ -613,5 +613,3 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
     </div>
   );
 }
-
-import { useBooking } from "@/hooks/useBookings";

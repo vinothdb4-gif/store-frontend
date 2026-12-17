@@ -3,8 +3,24 @@ import type {
   Partner,
   Garment,
   Booking,
+  BookingCreate,
   GarmentEvent,
   DesignerRequest,
+  DesignerRequestCreate,
+  LedgerTransaction,
+  PaginatedResponse,
+  BookingConflictResponse,
+  AvailabilityResponse,
+} from "./types";
+
+export type {
+  Partner,
+  Garment,
+  Booking,
+  BookingCreate,
+  GarmentEvent,
+  DesignerRequest,
+  DesignerRequestCreate,
   LedgerTransaction,
   PaginatedResponse,
   BookingConflictResponse,
@@ -53,7 +69,6 @@ export const garmentService = {
     api.post(`/garments/${id}/thrift/convert`, data),
   getThriftEligible: () => api.get("/garments/thrift/eligible"),
   bulkConvertThrift: () => api.post("/garments/thrift/bulk-convert"),
-  getAllLifecycleStates: () => api.get("/garments/lifecycle/states"),
 };
 
 // Bookings
@@ -107,8 +122,8 @@ export const designerRequestService = {
     status?: string; 
   }) => api.get<DesignerRequest[]>("/designer-requests/", { params }),
   get: (id: string) => api.get<DesignerRequest>(`/designer-requests/${id}`),
-  create: (data: Partial<DesignerRequest>) => api.post<DesignerRequest>("/designer-requests/", data),
-  update: (id: string, data: Partial<DesignerRequest>) => api.patch<DesignerRequest>(`/designer-requests/${id}`, data),
+  create: (data: Partial<DesignerRequest> | DesignerRequestCreate) => api.post<DesignerRequest>("/designer-requests/", data),
+  update: (id: string, data: Partial<DesignerRequest> | Partial<DesignerRequestCreate>) => api.patch<DesignerRequest>(`/designer-requests/${id}`, data),
   delete: (id: string) => api.delete(`/designer-requests/${id}`),
 };
 

@@ -1,15 +1,17 @@
 "use client";
 
-import { HTMLAttributes, forwardRef } from "react";
+import { HTMLAttributes, ReactNode, forwardRef, type CSSProperties } from "react";
 
-interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
+export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   variant?: "default" | "success" | "warning" | "danger" | "info" | "primary" | "secondary";
   size?: "sm" | "md" | "lg";
   dot?: boolean;
+  onRemove?: () => void;
+  children?: ReactNode;
 }
 
 export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
-  ({ children, variant = "default", size = "md", dot = false, className = "", ...props }, ref) => {
+  ({ children, variant = "default", size = "md", dot = false, onRemove, className = "", ...props }, ref) => {
     const variants = {
       default: "bg-slate-100 text-slate-700",
       success: "bg-green-100 text-green-700",
@@ -37,6 +39,22 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
       >
         {dot && <span className="w-1.5 h-1.5 rounded-full bg-current opacity-70" />}
         {children}
+        {onRemove && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onRemove();
+            }}
+            className="ml-0.5 inline-flex items-center justify-center rounded-full p-0.5 hover:bg-black/10 transition-colors"
+            aria-label="Remove"
+          >
+            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        )}
       </span>
     );
   }
@@ -47,9 +65,11 @@ Badge.displayName = "Badge";
 interface TierBadgeProps {
   tier: "CASUAL" | "OCCASION" | "LUXURY";
   size?: "sm" | "md" | "lg";
+  className?: string;
+  style?: CSSProperties;
 }
 
-export const TierBadge = ({ tier, size = "md" }: TierBadgeProps) => {
+export const TierBadge = ({ tier, size = "md", className = "", style }: TierBadgeProps) => {
   const variants = {
     CASUAL: "bg-slate-100 text-slate-700",
     OCCASION: "bg-indigo-100 text-indigo-700",
@@ -63,7 +83,7 @@ export const TierBadge = ({ tier, size = "md" }: TierBadgeProps) => {
   };
 
   return (
-    <Badge variant="default" size={size} className={variants[tier]}>
+    <Badge variant="default" size={size} className={`${variants[tier]} ${className}`} style={style}>
       {labels[tier]}
     </Badge>
   );

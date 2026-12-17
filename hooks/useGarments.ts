@@ -140,8 +140,20 @@ export function useGarments(options: UseGarmentsOptions = {}) {
         search: search || undefined,
       });
       
+      const payload = response.data;
+      const items = payload?.items ?? [];
+      const total = payload?.total ?? items.length;
+      const pageSize = payload?.page_size ?? limit;
+      const totalPages = payload?.total_pages ?? Math.ceil(total / limit);
+
       setState({
-        data: response.data,
+        data: {
+          items,
+          total,
+          page: payload?.page ?? page,
+          pageSize,
+          totalPages,
+        },
         loading: false,
         error: null,
       });
@@ -163,9 +175,9 @@ export function useGarments(options: UseGarmentsOptions = {}) {
     garments: state.data?.items ?? [],
     pagination: state.data ? {
       page: state.data.page,
-      pageSize: state.data.page_size,
+      pageSize: state.data.pageSize,
       total: state.data.total,
-      totalPages: state.data.total_pages,
+      totalPages: state.data.totalPages,
     } : null,
     refetch: fetchGarments,
   };
@@ -203,8 +215,20 @@ export function useThriftGarments(options: UseThriftGarmentsOptions = {}) {
         lifecycle_state: "CONVERTED_TO_THRIFT_SALE",
       });
       
+      const payload = response.data;
+      const items = payload?.items ?? [];
+      const total = payload?.total ?? items.length;
+      const pageSize = payload?.page_size ?? limit;
+      const totalPages = payload?.total_pages ?? Math.ceil(total / limit);
+
       setState({
-        data: response.data,
+        data: {
+          items,
+          total,
+          page: payload?.page ?? page,
+          pageSize,
+          totalPages,
+        },
         loading: false,
         error: null,
       });
@@ -226,9 +250,9 @@ export function useThriftGarments(options: UseThriftGarmentsOptions = {}) {
     garments: state.data?.items ?? [],
     pagination: state.data ? {
       page: state.data.page,
-      pageSize: state.data.page_size,
+      pageSize: state.data.pageSize,
       total: state.data.total,
-      totalPages: state.data.total_pages,
+      totalPages: state.data.totalPages,
     } : null,
     refetch: fetchThriftGarments,
   };

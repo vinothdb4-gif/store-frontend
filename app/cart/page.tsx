@@ -5,15 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { format, differenceInCalendarDays } from "date-fns";
 import { 
-  Trash2Icon, 
   MinusIcon, 
   PlusIcon, 
   ArrowLeftIcon,
   TagIcon,
   TruckIcon,
   ShieldCheckIcon,
-  CalendarIcon,
-  DollarSignIcon
+  CalendarIcon
 } from "@heroicons/react/24/outline";
 import { useCart } from "@/context/CartContext";
 import { garmentService } from "@/lib/services";
@@ -84,7 +82,7 @@ export default function CartPage() {
   useEffect(() => {
     if (cartItems.length > 0) {
       const totalValue = cartItems.reduce((sum, item) => sum + item.rental_price_per_day * item.rental_days, 0);
-      const tiers = [...new Set(cartItems.map(item => item.tier))] as any[];
+      const tiers = Array.from(new Set(cartItems.map(item => item.tier))) as any[];
       
       calculate({
         zone: "ZONE_B",
@@ -444,7 +442,7 @@ function CartItemCard({
                 <line x1="3" y1="10" x2="21" y2="10" />
               </svg>
               {item.rental_days} days
-            </Badge>
+            </span>
             {item.start_date && item.end_date && (
               <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-700">
                 {format(new Date(item.start_date), "MMM d")} - {format(new Date(item.end_date), "MMM d")}
@@ -481,6 +479,3 @@ function CartItemCard({
     </Card>
   );
 }
-
-import { useEffect } from "react";
-import { format } from "date-fns";

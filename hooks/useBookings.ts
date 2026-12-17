@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { bookingService, type Booking, type BookingCreate } from "@/lib/services";
 
 interface UseBookingOptions {
@@ -38,13 +38,14 @@ export function useBookings(options: UseBookingOptions = {}) {
         garment_id: options.garmentId,
         status: options.status,
         customer_email: options.customerEmail,
-        skip: (options.page || 1 - 1) * (options.limit || 10),
+        skip: ((options.page || 1) - 1) * (options.limit || 10),
         limit: options.limit || 10,
       });
       
       // Handle both array response and paginated response
-      const items = Array.isArray(response.data) ? response.data : response.data.items || [];
-      const total = Array.isArray(response.data) ? response.data.length : response.data.total || items.length;
+      const payload: any = response.data;
+      const items: Booking[] = Array.isArray(payload) ? payload : payload?.items || [];
+      const total = Array.isArray(payload) ? payload.length : payload?.total || items.length;
       
       setState({
         data: {
@@ -123,9 +124,9 @@ export function useBookings(options: UseBookingOptions = {}) {
     bookings: state.data?.items ?? [],
     pagination: state.data ? {
       page: state.data.page,
-      pageSize: state.data.page_size,
+      pageSize: state.data.pageSize,
       total: state.data.total,
-      totalPages: state.data.total_pages,
+      totalPages: state.data.totalPages,
     } : null,
     refetch: fetchBookings,
     createBooking,
@@ -189,5 +190,3 @@ export function useBooking(bookingId: string | null) {
     },
   };
 }
-
-import { useEffect } from "react";

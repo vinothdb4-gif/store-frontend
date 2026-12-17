@@ -81,7 +81,7 @@ export function TierGarmentsClient({ tier }: { tier: "CASUAL" | "OCCASION" | "LU
               onStatusChange={setSelectedStatus}
               selectedSourceType={selectedSourceType}
               onSourceTypeChange={setSelectedSourceType}
-              sortBy={sortBy}
+              sortBy={sortBy as "newest" | "price-low" | "price-high" | "popular"}
               onSortChange={setSortBy}
             />
           </Card>

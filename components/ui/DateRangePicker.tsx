@@ -14,6 +14,7 @@ interface DateRangePickerProps {
   blockedRanges?: { start: Date; end: Date }[];
   placeholder?: string;
   className?: string;
+  disabled?: boolean;
 }
 
 export function DateRangePicker({
@@ -26,11 +27,12 @@ export function DateRangePicker({
   blockedRanges = [],
   placeholder = "Select dates",
   className = "",
+  disabled = false,
 }: DateRangePickerProps) {
   const [hoverDate, setHoverDate] = useState<Date | null>(null);
   const [currentMonth, setCurrentMonth] = useState(startOfMonth(startDate || new Date()));
   const [isOpen, setIsOpen] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -56,8 +58,8 @@ export function DateRangePicker({
     return !isBefore(date, startDate) && !isAfter(date, endDate);
   };
 
-  const isDateRangeStart = (date: Date) => startDate && isSameDay(date, startDate);
-  const isDateRangeEnd = (date: Date) => endDate && isSameDay(date, endDate);
+  const isDateRangeStart = (date: Date) => Boolean(startDate && isSameDay(date, startDate));
+  const isDateRangeEnd = (date: Date) => Boolean(endDate && isSameDay(date, endDate));
 
   const isDateBlocked = (date: Date) => {
     return blockedRanges.some(range => 
@@ -106,7 +108,8 @@ export function DateRangePicker({
   const formatDisplay = () => {
     if (!startDate && !endDate) return placeholder;
     if (startDate && !endDate) return format(startDate, "MMM d, yyyy");
-    return `${format(startDate, "MMM d")} - ${format(endDate, "MMM d, yyyy")}`;
+    if (startDate && endDate) return `${format(startDate, "MMM d")} - ${format(endDate, "MMM d, yyyy")}`;
+    return placeholder;
   };
 
   const monthYear = format(currentMonth, "MMMM yyyy");
@@ -126,6 +129,7 @@ export function DateRangePicker({
           }
         `}
         onClick={() => setIsOpen(!isOpen)}
+        disabled={disabled}
         aria-expanded={isOpen}
         aria-haspopup="dialog"
       >
@@ -202,7 +206,7 @@ export function DateRangePicker({
                   disabled={disabled || blocked}
                   aria-label={format(day, "MMMM d, yyyy")}
                   aria-disabled={disabled || blocked}
-                  aria-selected={inRange || isStart || isEnd}
+                  aria-selected={Boolean(inRange || isStart || isEnd)}
                 >
                   {format(day, "d")}
                 </button>

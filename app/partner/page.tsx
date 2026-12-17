@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { format, differenceInHours } from "date-fns";
 import { 
-  PackageCheckIcon, 
+  CheckBadgeIcon, 
   CurrencyDollarIcon, 
   ClipboardDocumentListIcon,
   QrCodeIcon,
@@ -43,7 +43,7 @@ interface GarmentInventoryItem {
   id: string;
   sku: string;
   name: string;
-  tier: string;
+  tier: "CASUAL" | "OCCASION" | "LUXURY";
   source_type: string;
   lifecycle_state: string;
   status: string;
@@ -71,7 +71,7 @@ interface PayoutSummary {
   items: any[];
 }
 
-export default function PartnerDashboardPage() {
+function PartnerDashboardContent() {
   const searchParams = useSearchParams();
   const partnerId = searchParams.get("partner_id") || "";
   
@@ -105,9 +105,9 @@ export default function PartnerDashboardPage() {
         partnerOpsService.getConsignmentPayoutSummary(partnerId),
         partnerOpsService.getPartnerGarmentInventory(partnerId),
       ]);
-      setStockConfirmations(stockRes);
-      setPayoutSummary(payoutRes);
-      setInventory(invRes);
+      setStockConfirmations(stockRes.data);
+      setPayoutSummary(payoutRes.data);
+      setInventory(invRes.data);
     } catch (err) {
       setError("Failed to load partner data");
       console.error(err);
@@ -122,8 +122,10 @@ export default function PartnerDashboardPage() {
       await partnerOpsService.respondToStockConfirmation(
         selectedRequest.request_id,
         partnerId,
-        respondQuantity,
-        respondNotes
+        {
+          confirmed_quantity: respondQuantity,
+          notes: respondNotes || undefined,
+        }
       );
       setShowRespondModal(false);
       fetchAllData();
@@ -220,48 +222,51 @@ export default function PartnerDashboardPage() {
                   {stockConfirmations.filter(c => c.status === "PENDING").length}
                 </p>
               </div>
-              <PackageCheckIcon className="w-10 h-10 text-amber-500" />
+              <CheckBadgeIcon className="w-10 h-10 text-amber-500" />
             </div>
-            <Card className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-slate-500">This Month Payout</p>
-                  <p className="text-3xl font-bold text-slate-900 mt-1">
-                    {payoutSummary ? formatCurrency(payoutSummary.partner_payout) : "$0.00"}
-                  </p>
-                </div>
-                <CurrencyDollarIcon className="w-10 h-10 text-green-500" />
+          </Card>
+          <Card className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-slate-500">This Month Payout</p>
+                <p className="text-3xl font-bold text-slate-900 mt-1">
+                  {payoutSummary ? formatCurrency(payoutSummary.partner_payout) : "$0.00"}
+                </p>
               </div>
-              <Card className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-slate-500">Virtual Textile Items</p>
-                    <p className="text-3xl font-bold text-slate-900 mt-1">
-                      {inventory.virtual_textile?.length || 0}
-                    </p>
-                  </div>
-                  <PackageCheckIcon className="w-10 h-10 text-blue-500" />
-                </div>
-              <Card className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-slate-500">Consignment Items</p>
-                    <p className="text-3xl font-bold text-slate-900 mt-1">
-                      {inventory.consignment?.length || 0}
-                    </p>
-                  </div>
-                  <ClipboardDocumentListIcon className="w-10 h-10 text-purple-500" />
-                </div>
-              </Card>
+              <CurrencyDollarIcon className="w-10 h-10 text-green-500" />
             </div>
-          </div>
+          </Card>
+          <Card className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-slate-500">Virtual Textile Items</p>
+                <p className="text-3xl font-bold text-slate-900 mt-1">
+                  {inventory.virtual_textile?.length || 0}
+                </p>
+              </div>
+              <CheckBadgeIcon className="w-10 h-10 text-blue-500" />
+            </div>
+          </Card>
+          <Card className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-slate-500">Consignment Items</p>
+                <p className="text-3xl font-bold text-slate-900 mt-1">
+                  {inventory.consignment?.length || 0}
+                </p>
+              </div>
+              <ClipboardDocumentListIcon className="w-10 h-10 text-purple-500" />
+            </div>
+          </Card>
+        </div>
+      </div>
 
           {/* Tabs */}
           <Card className="mt-6" variant="outlined">
             <div className="border-b border-slate-200">
               <nav className="flex gap-4 -mb-px" aria-label="Partner dashboard tabs">
                 {[
-                  { id: "stock", label: "Stock Confirmations", icon: PackageCheckIcon, count: stockConfirmations.filter(c => c.status === "PENDING").length },
+                  { id: "stock", label: "Stock Confirmations", icon: CheckBadgeIcon, count: stockConfirmations.filter(c => c.status === "PENDING").length },
                   { id: "payout", label: "Payout Summary", icon: CurrencyDollarIcon },
                   { id: "inventory", label: "Garment Inventory", icon: ClipboardDocumentListIcon, count: (inventory.virtual_textile?.length || 0) + (inventory.consignment?.length || 0) },
                   { id: "qr", label: "QR Scanner", icon: QrCodeIcon },
@@ -301,7 +306,7 @@ export default function PartnerDashboardPage() {
                   </div>
                   {stockConfirmations.length === 0 ? (
                     <div className="text-center py-12">
-                      <PackageCheckIcon className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+                      <CheckBadgeIcon className="w-12 h-12 text-slate-300 mx-auto mb-4" />
                       <h3 className="text-lg font-semibold text-slate-900 mb-2">No Stock Confirmations</h3>
                       <p className="text-slate-500">All caught up! No pending requests.</p>
                     </div>
@@ -337,7 +342,7 @@ export default function PartnerDashboardPage() {
                                   setRespondNotes("");
                                   setShowRespondModal(true);
                                 }}>
-                                  <PackageCheckIcon className="w-4 h-4 mr-1" />
+                                  <CheckBadgeIcon className="w-4 h-4 mr-1" />
                                   Confirm Stock
                                 </Button>
                               )}
@@ -348,8 +353,9 @@ export default function PartnerDashboardPage() {
                                 )}
                               </div>
                             </div>
-                          </Card>
-                        ))}
+                          </div>
+                        </Card>
+                      ))}
                     </div>
                   )}
                 </div>
@@ -455,7 +461,7 @@ export default function PartnerDashboardPage() {
                     <Card variant="outlined">
                       <div className="flex items-center justify-between mb-4">
                         <h3 className="font-semibold text-slate-900 flex items-center gap-2">
-                          <PackageCheckIcon className="w-5 h-5 text-blue-600" />
+                          <CheckBadgeIcon className="w-5 h-5 text-blue-600" />
                           Virtual Textile ({inventory.virtual_textile?.length || 0})
                         </h3>
                         <Badge variant="warning" className="text-sm">
@@ -577,8 +583,6 @@ export default function PartnerDashboardPage() {
               )}
             </div>
           </Card>
-        </div>
-      </div>
 
       {/* Respond Modal */}
       <Modal
@@ -631,5 +635,16 @@ export default function PartnerDashboardPage() {
   );
 }
 
-import { useState } from "react";
-import { format } from "date-fns";
+export default function PartnerDashboardPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-500">
+          Loading partner dashboard...
+        </div>
+      }
+    >
+      <PartnerDashboardContent />
+    </Suspense>
+  );
+}

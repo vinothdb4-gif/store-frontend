@@ -1,14 +1,21 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { calculate_delivery_fee, type DeliveryFeeRequest, type DeliveryFeeBreakdown, DeliveryZone, DeliverySpeed } from "@/services/delivery_fee_calculator";
+import {
+  calculateDeliveryFee,
+  DeliveryZone,
+  DeliverySpeed,
+  GarmentTier,
+  type DeliveryFeeRequest,
+  type DeliveryFeeBreakdown,
+} from "@/services/deliveryFeeCalculator";
 
 interface UseDeliveryFeeOptions {
-  zone?: DeliveryZone;
+  zone?: DeliveryZone | string;
   distanceKm?: number;
   orderValue?: number;
   garmentTiers?: string[];
-  deliverySpeed?: DeliverySpeed;
+  deliverySpeed?: DeliverySpeed | string;
   partnerId?: string;
   promoCode?: string;
   isFirstOrder?: boolean;
@@ -27,13 +34,13 @@ export function useDeliveryFee() {
       // In a real app, this would call the backend API
       // For now, use the local calculator
       const request: DeliveryFeeRequest = {
-        delivery_zone: options.zone || DeliveryZone.ZONE_A,
+        delivery_zone: (options.zone || DeliveryZone.ZONE_A) as DeliveryZone,
         distance_km: options.distanceKm || 0,
         partner_id: options.partnerId,
         order_value: options.orderValue || 0,
-        garment_tiers: (options.garmentTiers || []).map(t => t as any),
+        garment_tiers: (options.garmentTiers || []) as GarmentTier[],
         item_count: options.garmentTiers?.length || 1,
-        delivery_speed: options.deliverySpeed || DeliverySpeed.STANDARD,
+        delivery_speed: (options.deliverySpeed || DeliverySpeed.STANDARD) as DeliverySpeed,
         promo_code: options.promoCode,
         is_first_order: options.isFirstOrder || false,
       };
@@ -41,7 +48,7 @@ export function useDeliveryFee() {
       // Simulate API call delay
       await new Promise(resolve => setTimeout(resolve, 300));
       
-      const result = calculate_delivery_fee(request);
+      const result = calculateDeliveryFee(request);
       setBreakdown(result);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to calculate delivery fee");

@@ -315,7 +315,7 @@ export default function DesignerRequestsPage() {
 }
 
 function DesignerRequestCard({ request }: { request: any }) {
-  const statusColors: Record<string, string> = {
+  const statusColors: Record<string, "warning" | "success" | "danger" | "info" | "default"> = {
     PENDING: "warning",
     APPROVED: "success",
     REJECTED: "danger",

@@ -188,7 +188,7 @@ export default function GarmentDetailPage({ params }: GarmentDetailPageProps) {
         notes: notes || undefined,
       });
 
-      if (result.success) {
+      if (result.success && result.data) {
         setShowBookingModal(false);
         router.push(`/checkout/${result.data.id}`);
       } else {

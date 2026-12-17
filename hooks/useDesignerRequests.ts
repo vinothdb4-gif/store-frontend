@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { designerRequestService, type DesignerRequest, type DesignerRequestCreate } from "@/lib/services";
 
 interface UseDesignerRequestsOptions {
@@ -36,13 +36,14 @@ export function useDesignerRequests(options: UseDesignerRequestsOptions = {}) {
       const response = await designerRequestService.list({
         partner_id: options.partnerId,
         status: options.status,
-        skip: (options.page || 1 - 1) * (options.limit || 10),
+        skip: ((options.page || 1) - 1) * (options.limit || 10),
         limit: options.limit || 10,
       });
       
       // Handle both array response and paginated response
-      const items = Array.isArray(response.data) ? response.data : response.data.items || [];
-      const total = Array.isArray(response.data) ? response.data.length : response.data.total || items.length;
+      const payload: any = response.data;
+      const items: DesignerRequest[] = Array.isArray(payload) ? payload : payload?.items || [];
+      const total = Array.isArray(payload) ? payload.length : payload?.total || items.length;
       
       setState({
         data: {
@@ -99,9 +100,9 @@ export function useDesignerRequests(options: UseDesignerRequestsOptions = {}) {
     requests: state.data?.items ?? [],
     pagination: state.data ? {
       page: state.data.page,
-      pageSize: state.data.page_size,
+      pageSize: state.data.pageSize,
       total: state.data.total,
-      totalPages: state.data.total_pages,
+      totalPages: state.data.totalPages,
     } : null,
     refetch: fetchRequests,
     createRequest,
@@ -164,5 +165,3 @@ export function useDesignerRequest(requestId: string | null) {
     },
   };
 }
-
-import { useEffect } from "react";

@@ -26,6 +26,8 @@ export interface Garment {
   deposit_amount: number;
   rental_count: number;
   max_rentals: number;
+  lifecycle_state?: string;
+  images?: string[];
   status: 'AVAILABLE' | 'RENTED' | 'MAINTENANCE' | 'RETIRED' | 'DRY_CLEANING';
   embedding?: number[];
   created_at: string;
@@ -50,6 +52,42 @@ export interface Booking {
   created_at: string;
   updated_at: string;
   garment?: Garment;
+}
+
+export interface BookingCreate {
+  garment_id: string;
+  customer_email: string;
+  customer_name: string;
+  customer_phone?: string;
+  start_date: string;
+  end_date: string;
+  notes?: string;
+}
+
+export interface CartItem {
+  garment_id: string;
+  garment_name: string;
+  garment_sku: string;
+  garment_image?: string;
+  rental_price_per_day: number;
+  deposit_amount: number;
+  tier: 'CASUAL' | 'OCCASION' | 'LUXURY';
+  start_date: string;
+  end_date: string;
+  rental_days: number;
+  added_at: string;
+  garment?: Garment;
+}
+
+export interface DesignerRequestCreate {
+  title: string;
+  description: string;
+  requested_tier?: string;
+  requested_source_type?: string;
+  estimated_price?: number | string;
+  partner_id: string;
+  garment_id?: string;
+  status?: string;
 }
 
 export interface GarmentEvent {

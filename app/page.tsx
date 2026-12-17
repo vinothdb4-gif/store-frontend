@@ -188,8 +188,8 @@ export default function HomePage() {
               </div>
             </div>
             <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-rose-600 to-transparent" />
-          </div>
-        </Link>
+          </Link>
+        </div>
       </section>
 
       {/* Services */}

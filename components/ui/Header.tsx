@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useCart } from "@/context/CartContext";
 import { Menu, X } from "lucide-react";
 import { Button } from "./Button";
@@ -89,5 +89,3 @@ export function Header() {
     </header>
   );
 }
-
-import { useEffect } from "react";
