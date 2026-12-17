@@ -24,19 +24,19 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const baseStyles =
-      "inline-flex items-center justify-center font-medium rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed";
+      "btn-3d inline-flex items-center justify-center font-semibold rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed";
 
     const variants = {
       primary:
-        "bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500 shadow-sm",
+        "bg-gradient-to-br from-violet-600 via-indigo-600 to-blue-600 text-white hover:from-violet-500 hover:via-indigo-500 hover:to-blue-500 focus:ring-violet-500",
       secondary:
-        "bg-slate-600 text-white hover:bg-slate-700 focus:ring-slate-500",
+        "bg-gradient-to-br from-slate-700 to-slate-900 text-white hover:from-slate-600 hover:to-slate-800 focus:ring-slate-500",
       outline:
-        "border border-slate-300 text-slate-700 bg-white hover:bg-slate-50 focus:ring-slate-500",
+        "border border-white/70 bg-white/70 backdrop-blur-xl text-slate-700 hover:bg-white focus:ring-violet-500",
       danger:
-        "bg-red-600 text-white hover:bg-red-700 focus:ring-red-500 shadow-sm",
+        "bg-gradient-to-br from-rose-500 to-red-600 text-white hover:from-rose-400 hover:to-red-500 focus:ring-rose-500",
       ghost:
-        "text-slate-600 hover:bg-slate-100 focus:ring-slate-500",
+        "!shadow-none text-slate-600 hover:bg-white/70 hover:backdrop-blur-xl focus:ring-violet-500",
     };
 
     const sizes = {

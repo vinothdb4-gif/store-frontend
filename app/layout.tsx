@@ -29,7 +29,7 @@ export default function RootLayout({
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/manifest.json" />
       </head>
-      <body className="min-h-screen bg-slate-50 font-sans">
+      <body className="min-h-screen font-sans">
         <Providers>
           <Header />
           <main className="min-h-[calc(100vh-80px)]">
@@ -44,7 +44,7 @@ export default function RootLayout({
 
 function Footer() {
   return (
-    <footer className="bg-white border-t border-slate-200 mt-auto">
+    <footer className="mt-auto border-t border-white/60 bg-white/60 backdrop-blur-xl">
       <div className="container mx-auto px-4 py-8 lg:py-12">
         <div className="grid lg:grid-cols-4 gap-8 mb-8">
           <div className="lg:col-span-2">

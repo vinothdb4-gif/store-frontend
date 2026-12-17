@@ -2,32 +2,54 @@ import Link from "next/link";
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen bg-slate-50">
+    <main className="min-h-screen">
       {/* Hero Section */}
-      <section className="bg-gradient-to-b from-purple-600 via-purple-700 to-purple-800 text-white py-20 lg:py-32">
+      <section className="hero-3d text-white py-20 lg:py-32">
+        <div className="hero-orb hero-orb-1" />
+        <div className="hero-orb hero-orb-2" />
+        <div className="hero-orb hero-orb-3" />
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto text-center">
-            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-6 py-2 mb-6">
+            <div className="hero-badge inline-flex items-center gap-2 bg-white/10 backdrop-blur-md rounded-full px-6 py-2 mb-6">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 22V12h6v10" />
               </svg>
               <span className="text-sm font-medium">Designer Rental System</span>
             </div>
-            <h1 className="text-5xl lg:text-7xl font-bold mb-6 leading-tight">
+            <h1 className="hero-title text-5xl lg:text-7xl font-bold mb-6 leading-tight tracking-tight">
               Rent Designer Garments<br />for Every Occasion
             </h1>
-            <p className="text-xl lg:text-2xl opacity-90 max-w-3xl mx-auto mb-10 leading-relaxed">
+            <p className="text-xl lg:text-2xl text-white/80 max-w-3xl mx-auto mb-10 leading-relaxed">
               From casual wear to luxury evening gowns. Browse curated collections, 
               book with live availability, and enjoy doorstep delivery.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link href="/garments/tier/casual" className="w-full sm:w-auto px-8 py-4 text-lg font-semibold bg-white text-purple-700 rounded-xl hover:bg-purple-50 transition-all shadow-lg">
+              <Link href="/garments/tier/casual" className="btn-3d w-full sm:w-auto px-8 py-4 text-lg font-semibold bg-white text-violet-700 rounded-2xl hover:bg-violet-50 transition-all">
                 Browse Collection
               </Link>
-              <Link href="/thrift" className="w-full sm:w-auto px-8 py-4 text-lg font-semibold bg-transparent border-2 border-white text-white rounded-xl hover:bg-white/10 transition-all">
+              <Link href="/thrift" className="btn-glass-3d w-full sm:w-auto px-8 py-4 text-lg font-semibold bg-transparent border border-white/50 text-white rounded-2xl hover:bg-white/10 transition-all">
                 Thrift Sale - 50% OFF
               </Link>
+            </div>
+
+            <div className="mt-14 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto text-left">
+              <div className="hero-stat rounded-2xl px-5 py-4">
+                <p className="text-2xl font-bold text-white">500+</p>
+                <p className="text-xs text-white/60 mt-1">Curated garments</p>
+              </div>
+              <div className="hero-stat rounded-2xl px-5 py-4">
+                <p className="text-2xl font-bold text-white">3</p>
+                <p className="text-xs text-white/60 mt-1">Style tiers</p>
+              </div>
+              <div className="hero-stat rounded-2xl px-5 py-4">
+                <p className="text-2xl font-bold text-white">24/7</p>
+                <p className="text-xs text-white/60 mt-1">Online booking</p>
+              </div>
+              <div className="hero-stat rounded-2xl px-5 py-4">
+                <p className="text-2xl font-bold text-white">Doorstep</p>
+                <p className="text-xs text-white/60 mt-1">Delivery included</p>
+              </div>
             </div>
           </div>
         </div>
@@ -50,7 +72,7 @@ export default function HomePage() {
 
           <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
             {/* Casual Tier */}
-            <Link href="/garments/tier/casual" className="group relative block bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 border border-slate-100">
+            <Link href="/garments/tier/casual" className="card-3d group relative block bg-white/80 backdrop-blur-xl rounded-3xl overflow-hidden border border-white/70">
               <div className="relative aspect-[4/3] overflow-hidden">
                 <div className="absolute inset-0 bg-gradient-to-br from-slate-400 to-slate-500" />
                 <div className="absolute inset-0 bg-slate-900/20 group-hover:bg-slate-900/30 transition-colors" />
@@ -81,12 +103,12 @@ export default function HomePage() {
             </Link>
 
             {/* Occasion Tier */}
-            <Link href="/garments/tier/occasion" className="group relative block bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 border border-slate-100">
+            <Link href="/garments/tier/occasion" className="card-3d group relative block bg-white/80 backdrop-blur-xl rounded-3xl overflow-hidden border border-white/70">
               <div className="relative aspect-[4/3] overflow-hidden">
                 <div className="absolute inset-0 bg-gradient-to-br from-indigo-400 to-indigo-500" />
                 <div className="absolute inset-0 bg-indigo-900/20 group-hover:bg-indigo-900/30 transition-colors" />
                 <div className="absolute bottom-4 left-4 right-4">
-                  <span className="inline-block px-3 py-1 bg-white/90 backdrop-blur-sm rounded-full text-sm font-medium text-white">
+                  <span className="inline-block px-3 py-1 bg-white/90 backdrop-blur-sm rounded-full text-sm font-medium text-slate-900">
                     Occasion Wear
                   </span>
                 </div>
@@ -112,12 +134,12 @@ export default function HomePage() {
             </Link>
 
             {/* Luxury Tier */}
-            <Link href="/garments/tier/luxury" className="group relative block bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 border border-slate-100">
+            <Link href="/garments/tier/luxury" className="card-3d group relative block bg-white/80 backdrop-blur-xl rounded-3xl overflow-hidden border border-white/70">
               <div className="relative aspect-[4/3] overflow-hidden">
                 <div className="absolute inset-0 bg-gradient-to-br from-rose-400 to-rose-500" />
                 <div className="absolute inset-0 bg-rose-900/20 group-hover:bg-rose-900/30 transition-colors" />
                 <div className="absolute bottom-4 left-4 right-4">
-                  <span className="inline-block px-3 py-1 bg-white/90 backdrop-blur-sm rounded-full text-sm font-medium text-white">
+                  <span className="inline-block px-3 py-1 bg-white/90 backdrop-blur-sm rounded-full text-sm font-medium text-slate-900">
                     Luxury
                   </span>
                 </div>
@@ -148,7 +170,7 @@ export default function HomePage() {
       {/* Thrift Sale */}
       <section className="py-16 lg:py-24 bg-gradient-to-b from-rose-50 to-white">
         <div className="container mx-auto px-4">
-          <Link href="/thrift" className="group relative block max-w-4xl mx-auto rounded-2xl overflow-hidden shadow-xl border border-rose-200">
+          <Link href="/thrift" className="card-3d group relative block max-w-4xl mx-auto rounded-3xl overflow-hidden border border-white/70">
             <div className="relative bg-gradient-to-r from-rose-600 to-rose-700 overflow-hidden">
               <div className="absolute inset-0 bg-rose-900/10" />
               <div className="absolute top-0 right-0 w-72 h-72 bg-rose-400/20 rounded-full blur-3xl" />
@@ -201,8 +223,8 @@ export default function HomePage() {
           </div>
 
           <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-            <Link href="/designer-requests" className="group relative block bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300 border border-slate-100 hover:border-purple-200">
-              <div className="w-14 h-14 rounded-xl bg-purple-100 group-hover:bg-purple-600 group-hover:text-white transition-all flex items-center justify-center mb-6">
+            <Link href="/designer-requests" className="card-3d group relative block bg-white/80 backdrop-blur-xl rounded-3xl p-8 border border-white/70 hover:border-violet-200">
+              <div className="icon-3d w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-100 to-indigo-100 text-violet-600 group-hover:from-violet-600 group-hover:to-indigo-600 group-hover:text-white transition-all flex items-center justify-center mb-6">
                 <svg className="w-7 h-7 text-purple-600 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17a4 4 0 118 0h.01M7 17h.01M18 17h-.01a4 4 0 11-8 0h.01M18 17h.01" />
                 </svg>
@@ -217,8 +239,8 @@ export default function HomePage() {
               </span>
             </Link>
 
-            <Link href="/garments" className="group relative block bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300 border border-slate-100 hover:border-purple-200">
-              <div className="w-14 h-14 rounded-xl bg-blue-100 group-hover:bg-blue-600 group-hover:text-white transition-all flex items-center justify-center mb-6">
+            <Link href="/garments" className="card-3d group relative block bg-white/80 backdrop-blur-xl rounded-3xl p-8 border border-white/70 hover:border-violet-200">
+              <div className="icon-3d w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-100 to-cyan-100 text-blue-600 group-hover:from-blue-600 group-hover:to-cyan-600 group-hover:text-white transition-all flex items-center justify-center mb-6">
                 <svg className="w-7 h-7 text-blue-600 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
@@ -233,8 +255,8 @@ export default function HomePage() {
               </span>
             </Link>
 
-            <Link href="/cart" className="group relative block bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300 border border-slate-100 hover:border-purple-200">
-              <div className="w-14 h-14 rounded-xl bg-green-100 group-hover:bg-green-600 group-hover:text-white transition-all flex items-center justify-center mb-6">
+            <Link href="/cart" className="card-3d group relative block bg-white/80 backdrop-blur-xl rounded-3xl p-8 border border-white/70 hover:border-violet-200">
+              <div className="icon-3d w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-100 to-teal-100 text-emerald-600 group-hover:from-emerald-600 group-hover:to-teal-600 group-hover:text-white transition-all flex items-center justify-center mb-6">
                 <svg className="w-7 h-7 text-green-600 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                 </svg>
@@ -253,23 +275,23 @@ export default function HomePage() {
       </section>
 
       {/* Stats */}
-      <section className="py-16 bg-slate-900 text-white">
+      <section className="hero-3d py-16 text-white">
         <div className="container mx-auto px-4">
-          <div className="grid md:grid-cols-4 gap-8 text-center">
-            <div>
-              <p className="text-4xl lg:text-5xl font-bold text-purple-400 mb-2">10,000+</p>
+          <div className="grid md:grid-cols-4 gap-4 text-center">
+            <div className="hero-stat rounded-2xl px-4 py-6">
+              <p className="text-4xl lg:text-5xl font-bold bg-gradient-to-br from-violet-300 to-blue-300 bg-clip-text text-transparent mb-2">10,000+</p>
               <p className="text-slate-300">Garments Rented</p>
             </div>
-            <div>
-              <p className="text-4xl lg:text-5xl font-bold text-purple-400 mb-2">500+</p>
+            <div className="hero-stat rounded-2xl px-4 py-6">
+              <p className="text-4xl lg:text-5xl font-bold bg-gradient-to-br from-violet-300 to-blue-300 bg-clip-text text-transparent mb-2">500+</p>
               <p className="text-slate-300">Designer Partners</p>
             </div>
-            <div>
-              <p className="text-4xl lg:text-5xl font-bold text-purple-400 mb-2">99.9%</p>
+            <div className="hero-stat rounded-2xl px-4 py-6">
+              <p className="text-4xl lg:text-5xl font-bold bg-gradient-to-br from-violet-300 to-blue-300 bg-clip-text text-transparent mb-2">99.9%</p>
               <p className="text-slate-300">Customer Satisfaction</p>
             </div>
-            <div>
-              <p className="text-4xl lg:text-5xl font-bold text-purple-400 mb-2">24/7</p>
+            <div className="hero-stat rounded-2xl px-4 py-6">
+              <p className="text-4xl lg:text-5xl font-bold bg-gradient-to-br from-violet-300 to-blue-300 bg-clip-text text-transparent mb-2">24/7</p>
               <p className="text-slate-300">Support Available</p>
             </div>
           </div>
@@ -277,17 +299,17 @@ export default function HomePage() {
       </section>
 
       {/* CTA */}
-      <section className="py-16 lg:py-24 bg-gradient-to-b from-purple-600 to-purple-700 text-white">
+      <section className="hero-3d py-16 lg:py-24 text-white">
         <div className="container mx-auto px-4 text-center">
           <h2 className="text-3xl lg:text-4xl font-bold mb-4">Ready to Find Your Perfect Outfit?</h2>
-          <p className="text-lg lg:text-xl opacity-90 max-w-2xl mx-auto mb-10">
+          <p className="text-lg lg:text-xl text-white/75 max-w-2xl mx-auto mb-10">
             Join thousands of satisfied customers renting designer garments for every occasion.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link href="/garments/tier/casual" className="w-full sm:w-auto px-8 py-4 text-lg font-semibold bg-white text-purple-700 rounded-xl hover:bg-purple-50 transition-all shadow-lg">
+            <Link href="/garments/tier/casual" className="btn-3d w-full sm:w-auto px-8 py-4 text-lg font-semibold bg-white text-violet-700 rounded-2xl hover:bg-violet-50 transition-all">
               Start Browsing
             </Link>
-            <Link href="/thrift" className="w-full sm:w-auto px-8 py-4 text-lg font-semibold bg-transparent border-2 border-white text-white rounded-xl hover:bg-white/10 transition-all">
+            <Link href="/thrift" className="btn-glass-3d w-full sm:w-auto px-8 py-4 text-lg font-semibold bg-transparent border border-white/50 text-white rounded-2xl hover:bg-white/10 transition-all">
               Shop Thrift Sale
             </Link>
           </div>

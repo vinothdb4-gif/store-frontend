@@ -51,7 +51,7 @@ export function Modal({
           leaveFrom="opacity-100"
           leaveTo="opacity-0"
         >
-          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" aria-hidden="true" />
+          <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-md" aria-hidden="true" />
         </Transition.Child>
 
         <div className="fixed inset-0 overflow-y-auto">
@@ -65,7 +65,7 @@ export function Modal({
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel className={`w-full ${sizes[size]} transform overflow-hidden rounded-2xl bg-white text-left align-middle shadow-xl transition-all`}>
+              <Dialog.Panel className={`w-full ${sizes[size]} transform overflow-hidden rounded-3xl border border-white/70 bg-white/95 text-left align-middle backdrop-blur-2xl shadow-[0_40px_100px_-30px_rgba(15,23,42,0.6)] ring-1 ring-indigo-500/10 transition-all`}>
                 {(title || showCloseButton) && (
                   <div className="flex items-start justify-between p-6 border-b border-slate-100">
                     <div>
@@ -131,7 +131,7 @@ export function ConfirmModal({
       <div className="flex justify-end gap-3">
         <button
           type="button"
-          className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors"
+          className="px-4 py-2 text-sm font-medium text-slate-700 bg-white/80 border border-white/70 rounded-xl hover:bg-white transition-colors"
           onClick={onClose}
           disabled={loading}
         >
@@ -139,10 +139,10 @@ export function ConfirmModal({
         </button>
         <button
           type="button"
-          className={`px-4 py-2 text-sm font-medium text-white rounded-lg transition-colors ${
+          className={`btn-3d px-4 py-2 text-sm font-semibold text-white rounded-xl transition-all ${
             variant === "danger"
-              ? "bg-red-600 hover:bg-red-700"
-              : "bg-blue-600 hover:bg-blue-700"
+              ? "bg-gradient-to-br from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500"
+              : "bg-gradient-to-br from-violet-600 via-indigo-600 to-blue-600 hover:from-violet-500 hover:via-indigo-500 hover:to-blue-500"
           }`}
           onClick={onConfirm}
           disabled={loading}
