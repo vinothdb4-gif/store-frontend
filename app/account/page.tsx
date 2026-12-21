@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { format } from "date-fns";
-import { bookingService } from "@/lib/services";
+import { bookingService, garmentService } from "@/lib/services";
 import type { Booking } from "@/lib/services";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -83,6 +83,7 @@ export default function AccountPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [cancelingId, setCancelingId] = useState<string | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
+  const [garmentNames, setGarmentNames] = useState<Record<string, { name: string; sku?: string }>>({});
 
   const lookup = useCallback(async (rawEmail: string) => {
     const trimmed = rawEmail.trim();
@@ -105,6 +106,20 @@ export default function AccountPage() {
       setBookings(sorted);
       setSearchedEmail(trimmed);
       setHasSearched(true);
+      // Bookings from the API only carry garment_id, so resolve garment names
+      // separately for a friendlier account view.
+      try {
+        const garmentsRes = await garmentService.list({ limit: 100 });
+        const payload: any = garmentsRes.data;
+        const list: any[] = Array.isArray(payload) ? payload : payload?.items || [];
+        const map: Record<string, { name: string; sku?: string }> = {};
+        for (const g of list) {
+          if (g?.id) map[g.id] = { name: g.name, sku: g.sku };
+        }
+        setGarmentNames(map);
+      } catch {
+        // Keep fallback labels if garments can't be loaded.
+      }
       try {
         window.localStorage.setItem(STORAGE_KEY, trimmed);
       } catch {
@@ -156,8 +171,10 @@ export default function AccountPage() {
   }, [bookings]);
 
   const handleCancel = async (booking: Booking) => {
+    const label =
+      booking.garment?.name || garmentNames[booking.garment_id]?.name || "this garment";
     const ok = window.confirm(
-      `Cancel your booking for ${booking.garment?.name || "this garment"}? This cannot be undone.`
+      `Cancel your booking for ${label}? This cannot be undone.`
     );
     if (!ok) return;
     setCancelingId(booking.id);
@@ -168,9 +185,7 @@ export default function AccountPage() {
       setBookings((prev) =>
         prev.map((b) => (b.id === booking.id ? { ...b, status: "CANCELLED" } : b))
       );
-      setMessage(
-        `Your booking for ${booking.garment?.name || "the garment"} has been cancelled.`
-      );
+      setMessage(`Your booking for ${label} has been cancelled.`);
     } catch (err: any) {
       const detail =
         err?.response?.data?.detail ?? err?.response?.data?.message ?? err?.message;
@@ -378,8 +393,10 @@ export default function AccountPage() {
 
               {bookings.map((booking) => {
                 const meta = statusMeta(booking.status);
-                const garmentName = booking.garment?.name || "Rented Garment";
-                const garmentSku = booking.garment?.sku || booking.garment_id?.slice(0, 8);
+                const garmentName =
+                  booking.garment?.name || garmentNames[booking.garment_id]?.name || "Rented Garment";
+                const garmentSku =
+                  booking.garment?.sku || garmentNames[booking.garment_id]?.sku || booking.garment_id?.slice(0, 8);
                 const canCancel =
                   booking.status === "PENDING" || booking.status === "CONFIRMED";
                 return (
