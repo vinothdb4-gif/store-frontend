@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { TierFilter } from "@/components/garment/TierFilter";
 import { GarmentGrid } from "@/components/garment/GarmentCard";
 import { useGarments } from "@/hooks/useGarments";
@@ -33,6 +33,30 @@ export function TierGarmentsClient({ tier }: { tier: "CASUAL" | "OCCASION" | "LU
     page,
     limit: 12,
   });
+
+  const sortedGarments = useMemo(() => {
+    const list = [...garments];
+    switch (sortBy) {
+      case "price-low":
+        list.sort((a, b) => a.rental_price_per_day - b.rental_price_per_day);
+        break;
+      case "price-high":
+        list.sort((a, b) => b.rental_price_per_day - a.rental_price_per_day);
+        break;
+      case "popular":
+        list.sort((a, b) => (b.rental_count || 0) - (a.rental_count || 0));
+        break;
+      case "newest":
+      default:
+        list.sort((a, b) => {
+          const ta = new Date(b.created_at || 0).getTime();
+          const tb = new Date(a.created_at || 0).getTime();
+          return (Number.isNaN(ta) ? 0 : ta) - (Number.isNaN(tb) ? 0 : tb);
+        });
+        break;
+    }
+    return list;
+  }, [garments, sortBy]);
 
   const handlePageChange = (newPage: number) => {
     setPage(newPage);
@@ -78,17 +102,26 @@ export function TierGarmentsClient({ tier }: { tier: "CASUAL" | "OCCASION" | "LU
               selectedTier={tier as any}
               onTierChange={() => {}} // Tier is fixed by URL
               selectedStatus={selectedStatus}
-              onStatusChange={setSelectedStatus}
+              onStatusChange={(value) => {
+                setSelectedStatus(value);
+                setPage(1);
+              }}
               selectedSourceType={selectedSourceType}
-              onSourceTypeChange={setSelectedSourceType}
+              onSourceTypeChange={(value) => {
+                setSelectedSourceType(value);
+                setPage(1);
+              }}
               sortBy={sortBy as "newest" | "price-low" | "price-high" | "popular"}
-              onSortChange={setSortBy}
+              onSortChange={(value) => {
+                setSortBy(value);
+                setPage(1);
+              }}
             />
           </Card>
 
           {/* Garment Grid */}
           <GarmentGrid
-            garments={garments}
+            garments={sortedGarments}
             variant="default"
             loading={loading}
             emptyMessage={`No ${tier.toLowerCase()} garments available at the moment.`}

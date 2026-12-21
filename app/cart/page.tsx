@@ -14,7 +14,7 @@ import {
   CalendarIcon
 } from "@heroicons/react/24/outline";
 import { useCart } from "@/context/CartContext";
-import { garmentService } from "@/lib/services";
+import { garmentService, bookingService } from "@/lib/services";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Badge, TierBadge, StatusBadge } from "@/components/ui/Badge";
@@ -50,6 +50,22 @@ export default function CartPage() {
   const [endDate, setEndDate] = useState<Date | null>(null);
   const [updatingItem, setUpdatingItem] = useState<string | null>(null);
   const [showDeliveryBreakdown, setShowDeliveryBreakdown] = useState(false);
+  const [deliverySpeed, setDeliverySpeed] = useState("STANDARD");
+  const [showCheckoutModal, setShowCheckoutModal] = useState(false);
+  const [checkoutInfo, setCheckoutInfo] = useState({ name: "", email: "", phone: "" });
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
+
+  useEffect(() => {
+    try {
+      const savedEmail = window.localStorage.getItem("drs_account_email") || "";
+      if (savedEmail) {
+        setCheckoutInfo((prev) => (prev.email ? prev : { ...prev, email: savedEmail }));
+      }
+    } catch {
+      /* storage may be unavailable */
+    }
+  }, []);
 
   // Fetch garment details for cart items
   useEffect(() => {
@@ -89,11 +105,11 @@ export default function CartPage() {
         distanceKm: 10,
         orderValue: totalValue,
         garmentTiers: tiers,
-        deliverySpeed: "STANDARD",
+        deliverySpeed: deliverySpeed as any,
         isFirstOrder: false,
       });
     }
-  }, [cartItems, calculate]);
+  }, [cartItems, calculate, deliverySpeed]);
 
   const handleDateSelect = (start: Date | null, end: Date | null) => {
     setStartDate(start);
@@ -119,14 +135,75 @@ export default function CartPage() {
 
   const handleProceedToCheckout = () => {
     if (cartItems.length === 0) return;
-    
-    // For now, just take the first item to checkout
-    // In real app, would create a multi-item booking or order
-    const firstItem = cartItems[0];
-    if (firstItem.start_date && firstItem.end_date) {
-      router.push(`/checkout/${firstItem.garment_id}?start=${firstItem.start_date}&end=${firstItem.end_date}`);
-    } else {
-      router.push(`/garments/${firstItem.garment_id}`);
+    setCheckoutError(null);
+    setShowCheckoutModal(true);
+  };
+
+  const handleConfirmCheckout = async () => {
+    const name = checkoutInfo.name.trim();
+    const email = checkoutInfo.email.trim();
+    if (!name) {
+      setCheckoutError("Please enter your full name.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setCheckoutError("Please enter a valid email address.");
+      return;
+    }
+    if (cartItems.length === 0) {
+      setCheckoutError("Your cart is empty.");
+      return;
+    }
+
+    setCheckoutLoading(true);
+    setCheckoutError(null);
+    const created: any[] = [];
+
+    try {
+      for (const item of cartItems) {
+        const res = await bookingService.create({
+          garment_id: item.garment_id,
+          customer_name: name,
+          customer_email: email,
+          customer_phone: checkoutInfo.phone.trim() || undefined,
+          start_date: format(new Date(item.start_date), "yyyy-MM-dd"),
+          end_date: format(new Date(item.end_date), "yyyy-MM-dd"),
+          notes: `Cart checkout (${deliverySpeed})`,
+        });
+        created.push(res.data);
+      }
+
+      try {
+        window.localStorage.setItem("drs_account_email", email);
+      } catch {
+        /* storage may be unavailable */
+      }
+      clearCart();
+      setShowCheckoutModal(false);
+      router.push(`/checkout/${created[0].id}`);
+    } catch (err: any) {
+      const detail = err?.response?.data?.detail;
+      const message =
+        (typeof detail === "object" && detail?.message) ||
+        (typeof detail === "string" ? detail : null) ||
+        err?.message ||
+        "Unable to create your booking. Please try again.";
+
+      if (created.length > 0) {
+        // Some bookings were created before the error; continue with them.
+        try {
+          window.localStorage.setItem("drs_account_email", email);
+        } catch {
+          /* storage may be unavailable */
+        }
+        clearCart();
+        setShowCheckoutModal(false);
+        router.push(`/checkout/${created[0].id}`);
+      } else {
+        setCheckoutError(message);
+      }
+    } finally {
+      setCheckoutLoading(false);
     }
   };
 
@@ -233,11 +310,18 @@ export default function CartPage() {
                       <div className="grid grid-cols-3 gap-3">
                         {["STANDARD", "EXPRESS", "SAME_DAY"].map((speed) => (
                           <label key={speed} className={`cursor-pointer p-3 rounded-lg border-2 text-center transition-all ${
-                            speed === "STANDARD" 
+                            speed === deliverySpeed 
                               ? "border-purple-500 bg-purple-50" 
                               : "border-slate-200 hover:border-slate-300"
                           }`}>
-                            <input type="radio" name="deliverySpeed" value={speed} className="sr-only" checked={speed === "STANDARD"} />
+                            <input
+                              type="radio"
+                              name="deliverySpeed"
+                              value={speed}
+                              className="sr-only"
+                              checked={speed === deliverySpeed}
+                              onChange={() => setDeliverySpeed(speed)}
+                            />
                             <div className="font-medium capitalize">{speed.toLowerCase().replace("_", " ")}</div>
                             <div className="text-xs text-slate-500 mt-1">
                               {speed === "STANDARD" ? "2-3 days" : speed === "EXPRESS" ? "Next day" : "Same day"}
@@ -376,6 +460,84 @@ export default function CartPage() {
           </>
         )}
       </div>
+
+      <Modal
+        isOpen={showCheckoutModal}
+        onClose={() => {
+          if (!checkoutLoading) setShowCheckoutModal(false);
+        }}
+        title="Checkout Details"
+        size="lg"
+      >
+        <div className="space-y-5">
+          <div className="bg-slate-50 rounded-xl p-4 space-y-2">
+            {cartItems.map((item) => (
+              <div key={item.garment_id} className="flex justify-between text-sm">
+                <span className="text-slate-600">
+                  {item.garment_name} ({format(new Date(item.start_date), "MMM d")} - {format(new Date(item.end_date), "MMM d")})
+                </span>
+                <span className="font-medium text-slate-900">
+                  ${(item.rental_price_per_day * item.rental_days).toFixed(2)}
+                </span>
+              </div>
+            ))}
+            <div className="flex justify-between text-sm border-t border-slate-200 pt-2">
+              <span className="text-slate-600">Delivery ({deliverySpeed.toLowerCase().replace("_", " ")})</span>
+              <span className="font-medium text-slate-900">{deliveryFee === 0 ? "FREE" : `$${deliveryFee.toFixed(2)}`}</span>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            <Input
+              label="Full Name *"
+              value={checkoutInfo.name}
+              onChange={(e) => setCheckoutInfo((prev) => ({ ...prev, name: e.target.value }))}
+              placeholder="John Doe"
+              required
+            />
+            <Input
+              label="Email *"
+              type="email"
+              value={checkoutInfo.email}
+              onChange={(e) => setCheckoutInfo((prev) => ({ ...prev, email: e.target.value }))}
+              placeholder="john@example.com"
+              required
+            />
+            <Input
+              label="Phone Number"
+              type="tel"
+              value={checkoutInfo.phone}
+              onChange={(e) => setCheckoutInfo((prev) => ({ ...prev, phone: e.target.value }))}
+              placeholder="+1 (555) 123-4567"
+            />
+          </div>
+
+          {checkoutError && (
+            <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm" role="alert">
+              {checkoutError}
+            </div>
+          )}
+
+          <p className="text-xs text-slate-500">
+            {cartItems.length > 1
+              ? "A separate booking will be created for each garment in your cart. You will complete payment for the first booking and can review all bookings from your account."
+              : "We'll reserve your garment and continue to secure checkout."}
+          </p>
+
+          <div className="flex gap-3 justify-end pt-4 border-t border-slate-200">
+            <Button
+              variant="outline"
+              onClick={() => setShowCheckoutModal(false)}
+              disabled={checkoutLoading}
+            >
+              Cancel
+            </Button>
+            <Button variant="primary" onClick={handleConfirmCheckout} loading={checkoutLoading}>
+              Continue to Checkout
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

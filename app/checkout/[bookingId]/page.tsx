@@ -68,6 +68,17 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
     }
   }, [booking?.garment_id]);
 
+  // Prefill customer details from the booking so the customer only confirms them
+  useEffect(() => {
+    if (!booking) return;
+    setCustomerInfo((prev) => ({
+      ...prev,
+      fullName: prev.fullName || booking.customer_name || "",
+      email: prev.email || booking.customer_email || "",
+      phone: prev.phone || booking.customer_phone || "",
+    }));
+  }, [booking]);
+
   // Calculate delivery fee when booking data is available
   useEffect(() => {
     if (booking && garment) {
@@ -161,6 +172,12 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
         notes: `Delivery: ${deliveryInfo.speed}${deliveryInfo.scheduledDate ? ` on ${deliveryInfo.scheduledDate}` : ""}. ${deliveryInfo.instructions}`,
       });
 
+      try {
+        window.localStorage.setItem("drs_account_email", customerInfo.email.trim());
+      } catch {
+        /* storage may be unavailable */
+      }
+
       setStep("confirmation");
     } catch (err) {
       setErrors({ submit: "Payment failed. Please try again." });
@@ -199,8 +216,6 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
       </div>
     );
   }
-
-  const isThrift = garment?.lifecycle_state === "CONVERTED_TO_THRIFT_SALE";
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -507,8 +522,8 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                   </Card>
 
                   <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
-                    <Button variant="primary" size="lg" onClick={() => router.push(`/bookings/${bookingId}`)}>
-                      View Booking Details
+                    <Button variant="primary" size="lg" onClick={() => router.push("/account")}>
+                      View My Bookings
                     </Button>
                     <Button variant="outline" size="lg" onClick={() => router.push("/garments")}>
                       Continue Shopping

@@ -1,61 +1,99 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { GarmentGrid } from "@/components/garment/GarmentCard";
 import { useThriftGarments } from "@/hooks/useGarments";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { Badge, TierBadge } from "@/components/ui/Badge";
+import { TierBadge } from "@/components/ui/Badge";
 import { TagIcon, CurrencyDollarIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
+
+const PAGE_SIZE = 12;
+
+function getThriftPrice(garment: any): number {
+  if (typeof garment.thrift_price === "number") return garment.thrift_price;
+  if (typeof garment.final_sale_price === "number") return garment.final_sale_price;
+  if (garment.mrp && garment.thrift_percentage) {
+    return garment.mrp * (garment.thrift_percentage / 100);
+  }
+  if (garment.mrp) return garment.mrp * 0.5;
+  return Number(garment.rental_price_per_day) || 0;
+}
+
+function getOriginalPriceValue(garment: any): number {
+  if (garment.mrp) return Number(garment.mrp);
+  // Estimate MRP from rental price (roughly 30x daily rate)
+  return (Number(garment.rental_price_per_day) || 0) * 30;
+}
+
+function getDiscountValue(garment: any): number {
+  const price = getThriftPrice(garment);
+  const original = getOriginalPriceValue(garment);
+  if (original > 0 && price >= 0) {
+    return ((original - price) / original) * 100;
+  }
+  if (garment.thrift_percentage) {
+    return 100 - Number(garment.thrift_percentage);
+  }
+  return 50;
+}
 
 export function ThriftSaleClient() {
   const [selectedTier, setSelectedTier] = useState("");
   const [sortBy, setSortBy] = useState("price-low");
   const [page, setPage] = useState(1);
 
-  const { garments, loading, pagination, refetch } = useThriftGarments({
-    page,
-    limit: 12,
+  // Fetch up to the API maximum so tier filtering, sorting and pagination
+  // operate across the full thrift catalog rather than a single page.
+  const { garments, loading } = useThriftGarments({
+    page: 1,
+    limit: 100,
   });
 
-  // Filter by tier client-side since API doesn't support tier filter with lifecycle_state
-  const filteredGarments = selectedTier 
-    ? garments.filter(g => g.tier === selectedTier)
-    : garments;
+  const processedGarments = useMemo(() => {
+    const filtered = selectedTier
+      ? garments.filter((g) => g.tier === selectedTier)
+      : garments;
+
+    const sorted = [...filtered];
+    switch (sortBy) {
+      case "price-low":
+        sorted.sort((a, b) => getThriftPrice(a) - getThriftPrice(b));
+        break;
+      case "price-high":
+        sorted.sort((a, b) => getThriftPrice(b) - getThriftPrice(a));
+        break;
+      case "discount":
+        sorted.sort((a, b) => getDiscountValue(b) - getDiscountValue(a));
+        break;
+      case "newest":
+        sorted.sort((a, b) => {
+          const ta = new Date(b.created_at || 0).getTime();
+          const tb = new Date(a.created_at || 0).getTime();
+          return (Number.isNaN(ta) ? 0 : ta) - (Number.isNaN(tb) ? 0 : tb);
+        });
+        break;
+      default:
+        break;
+    }
+    return sorted;
+  }, [garments, selectedTier, sortBy]);
+
+  const totalPages = Math.max(1, Math.ceil(processedGarments.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageItems = processedGarments.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE
+  );
+
+  const handleTierChange = (tier: string) => {
+    setSelectedTier(tier);
+    setPage(1);
+  };
 
   const handlePageChange = (newPage: number) => {
     setPage(newPage);
     window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const formatThriftPrice = (garment: any) => {
-    if (garment.thrift_price) {
-      return `$${garment.thrift_price.toFixed(2)}`;
-    }
-    if (garment.mrp && garment.thrift_percentage) {
-      const price = garment.mrp * (garment.thrift_percentage / 100);
-      return `$${price.toFixed(2)}`;
-    }
-    return `$${garment.rental_price_per_day.toFixed(2)}`;
-  };
-
-  const getOriginalPrice = (garment: any) => {
-    if (garment.mrp) {
-      return `$${garment.mrp.toFixed(2)}`;
-    }
-    // Estimate MRP from rental price (roughly 30x daily rate)
-    return `$${(garment.rental_price_per_day * 30).toFixed(2)}`;
-  };
-
-  const getDiscount = (garment: any) => {
-    if (garment.mrp && garment.thrift_price) {
-      const discount = ((garment.mrp - garment.thrift_price) / garment.mrp) * 100;
-      return `${Math.round(discount)}%`;
-    }
-    if (garment.thrift_percentage) {
-      return `${100 - garment.thrift_percentage}% OFF`;
-    }
-    return "50% OFF";
   };
 
   return (
@@ -104,11 +142,11 @@ export function ThriftSaleClient() {
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 mb-6">
             <div>
               <h2 className="text-2xl font-bold text-slate-900">
-                {filteredGarments.length} {filteredGarments.length === 1 ? "item" : "items"} found
+                {processedGarments.length} {processedGarments.length === 1 ? "item" : "items"} found
               </h2>
-              {pagination && pagination.total > 0 && (
+              {processedGarments.length > 0 && (
                 <p className="text-sm text-slate-500 mt-1">
-                  Page {pagination.page} of {pagination.totalPages} • {pagination.total} total thrift items
+                  Page {currentPage} of {totalPages} &middot; {processedGarments.length} total thrift items
                 </p>
               )}
             </div>
@@ -124,7 +162,7 @@ export function ThriftSaleClient() {
                   <button
                     key={tier}
                     type="button"
-                    onClick={() => setSelectedTier(tier === "ALL" ? "" : tier)}
+                    onClick={() => handleTierChange(tier === "ALL" ? "" : tier)}
                     className={`
                       px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200
                       ${selectedTier === tier || (selectedTier === "" && tier === "ALL")
@@ -142,8 +180,12 @@ export function ThriftSaleClient() {
               {/* Sort */}
               <select
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
+                onChange={(e) => {
+                  setSortBy(e.target.value);
+                  setPage(1);
+                }}
                 className="px-4 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-rose-500 focus:border-rose-500"
+                aria-label="Sort thrift items"
               >
                 <option value="price-low">Price: Low to High</option>
                 <option value="price-high">Price: High to Low</option>
@@ -169,35 +211,35 @@ export function ThriftSaleClient() {
 
           {/* Garment Grid */}
           <GarmentGrid
-            garments={filteredGarments}
+            garments={pageItems}
             variant="featured"
             loading={loading}
-            emptyMessage="No thrift sale items available at the moment. Check back soon!"
+            emptyMessage={
+              selectedTier
+                ? `No ${selectedTier.toLowerCase()} thrift sale items available right now.`
+                : "No thrift sale items available at the moment. Check back soon!"
+            }
           />
 
-          {/* Pricing Display Override - We need to show thrift prices */}
-          {/* The GarmentGrid uses GarmentCard which shows rental price. 
-              For thrift page, we"ll need a custom variant or override. */}
-
           {/* Pagination */}
-          {pagination && pagination.totalPages > 1 && (
+          {totalPages > 1 && (
             <div className="flex justify-center gap-2 mt-8">
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => handlePageChange(page - 1)}
-                disabled={page === 1}
+                onClick={() => handlePageChange(currentPage - 1)}
+                disabled={currentPage === 1}
               >
                 Previous
               </Button>
               <span className="flex items-center px-4 text-slate-600">
-                Page {page} of {pagination.totalPages}
+                Page {currentPage} of {totalPages}
               </span>
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => handlePageChange(page + 1)}
-                disabled={page === pagination.totalPages}
+                onClick={() => handlePageChange(currentPage + 1)}
+                disabled={currentPage === totalPages}
               >
                 Next
               </Button>

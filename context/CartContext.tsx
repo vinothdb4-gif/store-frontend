@@ -24,7 +24,7 @@ interface CartState {
 type CartAction =
   | { type: "ADD_ITEM"; payload: CartItem }
   | { type: "REMOVE_ITEM"; payload: string }
-  | { type: "UPDATE_DATES"; payload: { garmentId: string; startDate: Date; endDate: Date } }
+  | { type: "UPDATE_DATES"; payload: { garmentId: string; startDate: Date; endDate: Date; rentalDays: number } }
   | { type: "CLEAR_CART" }
   | { type: "SET_ITEMS"; payload: CartItem[] };
 
@@ -49,7 +49,12 @@ function cartReducer(state: CartState, action: CartAction): CartState {
       return {
         items: state.items.map(item =>
           item.garment_id === action.payload.garmentId
-            ? { ...item, start_date: action.payload.startDate.toISOString(), end_date: action.payload.endDate.toISOString() }
+            ? {
+                ...item,
+                start_date: action.payload.startDate.toISOString(),
+                end_date: action.payload.endDate.toISOString(),
+                rental_days: action.payload.rentalDays,
+              }
             : item
         ),
       };
@@ -114,7 +119,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const updateDates = (garmentId: string, startDate: Date, endDate: Date) => {
     const rentalDays = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)) + 1;
-    dispatch({ type: "UPDATE_DATES", payload: { garmentId, startDate, endDate } });
+    dispatch({ type: "UPDATE_DATES", payload: { garmentId, startDate, endDate, rentalDays } });
   };
 
   const clearCart = () => {

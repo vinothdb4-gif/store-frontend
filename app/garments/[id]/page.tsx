@@ -180,8 +180,8 @@ export default function GarmentDetailPage({ params }: GarmentDetailPageProps) {
     try {
       const result = await createBooking({
         garment_id: id,
-        customer_email: customerEmail,
-        customer_name: customerName,
+        customer_email: customerEmail.trim(),
+        customer_name: customerName.trim(),
         customer_phone: customerPhone || undefined,
         start_date: format(startDate, "yyyy-MM-dd"),
         end_date: format(endDate, "yyyy-MM-dd"),
@@ -189,6 +189,11 @@ export default function GarmentDetailPage({ params }: GarmentDetailPageProps) {
       });
 
       if (result.success && result.data) {
+        try {
+          window.localStorage.setItem("drs_account_email", customerEmail.trim());
+        } catch {
+          /* storage may be unavailable */
+        }
         setShowBookingModal(false);
         router.push(`/checkout/${result.data.id}`);
       } else {
@@ -200,6 +205,21 @@ export default function GarmentDetailPage({ params }: GarmentDetailPageProps) {
     } finally {
       setBookingLoading(false);
     }
+  };
+
+  const openBookingModal = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setBookingError(null);
+    if (!startDate || !endDate) {
+      setBookingError("Please select rental dates");
+      return;
+    }
+    if (availability && !availability.available) {
+      setConflicts(availabilityConflicts || []);
+      setBookingError("Selected dates are not available. Please choose different dates.");
+      return;
+    }
+    setShowBookingModal(true);
   };
 
   const handleAddToCart = async () => {
@@ -485,7 +505,7 @@ export default function GarmentDetailPage({ params }: GarmentDetailPageProps) {
                       <Button
                         className="flex-1"
                         size="lg"
-                        onClick={handleBookNow}
+                        onClick={openBookingModal}
                         disabled={bookingLoading || !isAvailableForRental || rentalDays === 0 || !startDate || !endDate}
                         loading={bookingLoading}
                       >
@@ -549,7 +569,7 @@ export default function GarmentDetailPage({ params }: GarmentDetailPageProps) {
             {rentalDays > 0 && !isThrift && (
               <Card variant="outlined" padding="md">
                 <h4 className="font-medium text-slate-900 mb-3">Delivery Speed</h4>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {["STANDARD", "EXPRESS", "SAME_DAY"].map((speed) => (
                     <button
                       key={speed}
@@ -652,6 +672,12 @@ export default function GarmentDetailPage({ params }: GarmentDetailPageProps) {
               />
             </div>
           </div>
+
+          {bookingError && (
+            <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm" role="alert">
+              {bookingError}
+            </div>
+          )}
 
           <div className="flex gap-3 justify-end pt-4 border-t border-slate-200">
             <Button variant="outline" onClick={() => setShowBookingModal(false)}>

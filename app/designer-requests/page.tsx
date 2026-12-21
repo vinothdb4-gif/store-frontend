@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDesignerRequests } from "@/hooks/useDesignerRequests";
+import { partnerService } from "@/lib/services";
+import type { Partner } from "@/lib/types";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Input";
@@ -34,6 +36,27 @@ export default function DesignerRequestsPage() {
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
+  const [partners, setPartners] = useState<Partner[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    partnerService
+      .list({ is_active: true, limit: 100 })
+      .then((res) => {
+        if (!active) return;
+        const list = Array.isArray(res.data) ? res.data : [];
+        setPartners(list);
+        if (list.length > 0) {
+          setFormData((prev) => (prev.partner_id ? prev : { ...prev, partner_id: list[0].id }));
+        }
+      })
+      .catch(() => {
+        if (active) setPartners([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const { requests, loading, pagination, refetch, createRequest } = useDesignerRequests({
     status: statusFilter,
@@ -49,7 +72,7 @@ export default function DesignerRequestsPage() {
     const errors: Record<string, string> = {};
     if (!formData.title.trim()) errors.title = "Title is required";
     if (!formData.description.trim()) errors.description = "Description is required";
-    if (!formData.partner_id) errors.partner_id = "Partner ID is required";
+    if (!formData.partner_id) errors.partner_id = "Partner is required";
     
     if (Object.keys(errors).length > 0) {
       setFormErrors(errors);
@@ -58,7 +81,14 @@ export default function DesignerRequestsPage() {
 
     setSubmitting(true);
     try {
-      const result = await createRequest(formData);
+      const result = await createRequest({
+        title: formData.title.trim(),
+        description: formData.description.trim(),
+        requested_tier: formData.requested_tier,
+        requested_source_type: formData.requested_source_type,
+        estimated_price: formData.estimated_price ? Number(formData.estimated_price) : undefined,
+        partner_id: formData.partner_id,
+      });
       if (result.success) {
         setShowModal(false);
         resetForm();
@@ -78,7 +108,7 @@ export default function DesignerRequestsPage() {
       requested_tier: "CASUAL",
       requested_source_type: "VIRTUAL_TEXTILE",
       estimated_price: "",
-      partner_id: "",
+      partner_id: partners[0]?.id || "",
     });
     setFormErrors({});
   };
@@ -285,14 +315,24 @@ export default function DesignerRequestsPage() {
             required
           />
 
-          <Input
-            label="Partner ID *"
-            value={formData.partner_id}
-            onChange={(e) => setFormData(prev => ({ ...prev, partner_id: e.target.value }))}
-            placeholder="your-partner-id"
-            error={formErrors.partner_id}
-            required
-          />
+          {partners.length > 0 ? (
+            <Select
+              label="Partner *"
+              value={formData.partner_id}
+              onChange={(e) => setFormData(prev => ({ ...prev, partner_id: e.target.value }))}
+              options={partners.map((partner) => ({ value: partner.id, label: partner.name }))}
+              error={formErrors.partner_id}
+            />
+          ) : (
+            <Input
+              label="Partner ID *"
+              value={formData.partner_id}
+              onChange={(e) => setFormData(prev => ({ ...prev, partner_id: e.target.value }))}
+              placeholder="your-partner-id"
+              error={formErrors.partner_id}
+              required
+            />
+          )}
 
           {formErrors.submit && (
             <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm" role="alert">

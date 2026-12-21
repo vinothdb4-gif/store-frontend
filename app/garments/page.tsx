@@ -12,6 +12,11 @@ export default function GarmentsPage() {
   const [pagination, setPagination] = useState({ page: 1, pageSize: 12, total: 0, totalPages: 0 });
   const [filters, setFilters] = useState({ tier: "", status: "", search: "" });
 
+  const updateFilter = (key: "tier" | "status" | "search", value: string) => {
+    setFilters((prev) => ({ ...prev, [key]: value }));
+    setPagination((prev) => ({ ...prev, page: 1 }));
+  };
+
   const fetchGarments = async () => {
     setLoading(true);
     setError(null);
@@ -77,7 +82,6 @@ export default function GarmentsPage() {
     <div className="container" style={{ paddingTop: "2rem", paddingBottom: "3rem" }}>
       <div className="page-header">
         <h1 className="page-title">Browse Garments</h1>
-        <Link href="/garments/new" className="btn btn-primary">Add Garment</Link>
       </div>
 
       <div className="card" style={{ marginBottom: "1.5rem" }}>
@@ -89,7 +93,7 @@ export default function GarmentsPage() {
               className="input"
               placeholder="Search by name, SKU, brand..."
               value={filters.search}
-              onChange={(e) => setFilters(prev => ({ ...prev, search: e.target.value, page: 1 }))}
+              onChange={(e) => updateFilter("search", e.target.value)}
             />
           </div>
           <div style={{ minWidth: "150px" }}>
@@ -97,7 +101,7 @@ export default function GarmentsPage() {
             <select
               className="input"
               value={filters.tier}
-              onChange={(e) => setFilters(prev => ({ ...prev, tier: e.target.value, page: 1 }))}
+              onChange={(e) => updateFilter("tier", e.target.value)}
             >
               <option value="">All Tiers</option>
               <option value="CASUAL">Casual</option>
@@ -110,7 +114,7 @@ export default function GarmentsPage() {
             <select
               className="input"
               value={filters.status}
-              onChange={(e) => setFilters(prev => ({ ...prev, status: e.target.value, page: 1 }))}
+              onChange={(e) => updateFilter("status", e.target.value)}
             >
               <option value="">All Status</option>
               <option value="AVAILABLE">Available</option>
@@ -134,7 +138,7 @@ export default function GarmentsPage() {
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style={{ width: "48px", height: "48px", margin: "0 auto 1rem", opacity: 0.5 }}>
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
-          <p>No garments found. Try adjusting your filters or <Link href="/garments/new" style={{ color: "var(--primary)" }}>add a new garment</Link>.</p>
+          <p>No garments found. Try adjusting your filters to see more items.</p>
         </div>
       ) : (
         <>

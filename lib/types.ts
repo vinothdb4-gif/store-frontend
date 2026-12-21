@@ -29,6 +29,10 @@ export interface Garment {
   lifecycle_state?: string;
   images?: string[];
   status: 'AVAILABLE' | 'RENTED' | 'MAINTENANCE' | 'RETIRED' | 'DRY_CLEANING';
+  mrp?: number;
+  thrift_price?: number;
+  thrift_percentage?: number;
+  final_sale_price?: number;
   embedding?: number[];
   created_at: string;
   updated_at: string;

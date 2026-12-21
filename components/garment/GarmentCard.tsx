@@ -26,6 +26,16 @@ export function GarmentCard({
 }: GarmentCardProps) {
   const isAvailable = garment.status === "AVAILABLE" || garment.lifecycle_state === "AVAILABLE_IN_STORE";
   const isThrift = garment.lifecycle_state === "CONVERTED_TO_THRIFT_SALE";
+  const thriftPrice = (() => {
+    if (!isThrift) return null;
+    if (typeof garment.thrift_price === "number") return garment.thrift_price;
+    if (typeof garment.final_sale_price === "number") return garment.final_sale_price;
+    if (garment.mrp && garment.thrift_percentage) return garment.mrp * (garment.thrift_percentage / 100);
+    if (garment.mrp) return garment.mrp * 0.5;
+    return garment.rental_price_per_day;
+  })();
+  const displayPrice = thriftPrice ?? garment.rental_price_per_day;
+  const priceSuffix = isThrift ? null : "/day";
 
   const renderImage = () => {
     if (garment.images && garment.images.length > 0) {
@@ -67,7 +77,7 @@ export function GarmentCard({
               </div>
               <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-100">
                 <span className="font-semibold text-slate-900">
-                  ${garment.rental_price_per_day.toFixed(2)}/day
+                  ${displayPrice.toFixed(2)}{priceSuffix}
                 </span>
                 {showAvailability && (
                   <StatusBadge status={garment.status} size="sm" />
@@ -117,9 +127,12 @@ export function GarmentCard({
             <div className="flex items-center justify-between pt-4 border-t border-slate-100">
               <div>
                 <span className="text-2xl font-bold text-slate-900">
-                  ${garment.rental_price_per_day.toFixed(2)}
+                  ${displayPrice.toFixed(2)}
                 </span>
-                <span className="text-sm text-slate-500 ml-1">/day</span>
+                {priceSuffix && <span className="text-sm text-slate-500 ml-1">{priceSuffix}</span>}
+                {isThrift && garment.mrp && (
+                  <span className="text-sm text-slate-400 line-through ml-2">${garment.mrp.toFixed(2)}</span>
+                )}
               </div>
               <div className="flex items-center gap-2">
                 {onQuickBook && isAvailable && (
@@ -184,9 +197,12 @@ export function GarmentCard({
           <div className="mt-auto flex items-center justify-between pt-4 border-t border-slate-100">
             <div>
               <span className="text-xl font-bold text-slate-900">
-                ${garment.rental_price_per_day.toFixed(2)}
+                ${displayPrice.toFixed(2)}
               </span>
-              <span className="text-sm text-slate-500 ml-1">/day</span>
+              {priceSuffix && <span className="text-sm text-slate-500 ml-1">{priceSuffix}</span>}
+              {isThrift && garment.mrp && (
+                <span className="text-xs text-slate-400 line-through ml-2">${garment.mrp.toFixed(2)}</span>
+              )}
             </div>
             {onQuickBook && isAvailable && (
               <Button size="sm" variant="primary" onClick={(e) => { e.preventDefault(); onQuickBook(garment); }}>

@@ -40,8 +40,10 @@ export function TierFilter({
   const statusOptions = [
     { value: "", label: "All Status" },
     { value: "AVAILABLE", label: "Available" },
-    { value: "AVAILABLE_IN_STORE", label: "In Store" },
-    { value: "CONVERTED_TO_THRIFT_SALE", label: "Thrift Sale" },
+    { value: "RENTED", label: "Rented" },
+    { value: "DRY_CLEANING", label: "Dry Cleaning" },
+    { value: "MAINTENANCE", label: "Maintenance" },
+    { value: "RETIRED", label: "Retired" },
   ];
 
   const sourceTypeOptions = [

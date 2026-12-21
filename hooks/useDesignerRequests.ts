@@ -33,25 +33,35 @@ export function useDesignerRequests(options: UseDesignerRequestsOptions = {}) {
     setState(prev => ({ ...prev, loading: true, error: null }));
 
     try {
+      // The backend currently errors when filtering designer requests by status,
+      // so fetch a single page and filter/paginate client-side instead.
       const response = await designerRequestService.list({
         partner_id: options.partnerId,
-        status: options.status,
-        skip: ((options.page || 1) - 1) * (options.limit || 10),
-        limit: options.limit || 10,
+        skip: 0,
+        limit: 1000,
       });
-      
+
       // Handle both array response and paginated response
       const payload: any = response.data;
-      const items: DesignerRequest[] = Array.isArray(payload) ? payload : payload?.items || [];
-      const total = Array.isArray(payload) ? payload.length : payload?.total || items.length;
-      
+      let items: DesignerRequest[] = Array.isArray(payload) ? payload : payload?.items || [];
+      if (options.partnerId) {
+        items = items.filter((r) => r.partner_id === options.partnerId);
+      }
+      if (options.status) {
+        items = items.filter((r) => r.status === options.status);
+      }
+      const page = options.page || 1;
+      const pageSize = options.limit || 10;
+      const total = items.length;
+      const pagedItems = items.slice((page - 1) * pageSize, page * pageSize);
+
       setState({
         data: {
-          items,
+          items: pagedItems,
           total,
-          page: options.page || 1,
-          pageSize: options.limit || 10,
-          totalPages: Math.ceil(total / (options.limit || 10)),
+          page,
+          pageSize,
+          totalPages: Math.max(1, Math.ceil(total / pageSize)),
         },
         loading: false,
         error: null,
@@ -64,6 +74,10 @@ export function useDesignerRequests(options: UseDesignerRequestsOptions = {}) {
       });
     }
   }, [options.partnerId, options.status, options.page, options.limit]);
+
+  useEffect(() => {
+    fetchRequests();
+  }, [fetchRequests]);
 
   const createRequest = useCallback(async (data: DesignerRequestCreate) => {
     setState(prev => ({ ...prev, loading: true, error: null }));
