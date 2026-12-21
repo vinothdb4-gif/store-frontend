@@ -538,6 +538,42 @@ export default function CartPage() {
           </div>
         </div>
       </Modal>
+
+      <Modal
+        isOpen={showDateModal !== null}
+        onClose={() => {
+          setShowDateModal(null);
+          setStartDate(null);
+          setEndDate(null);
+        }}
+        title="Change Rental Dates"
+        size="md"
+      >
+        <div className="space-y-5">
+          <DateRangePicker
+            startDate={startDate}
+            endDate={endDate}
+            onChange={handleDateSelect}
+            minDate={new Date()}
+            placeholder="Select new rental dates"
+          />
+          <div className="flex gap-3 justify-end pt-4 border-t border-slate-200">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setShowDateModal(null);
+                setStartDate(null);
+                setEndDate(null);
+              }}
+            >
+              Cancel
+            </Button>
+            <Button variant="primary" onClick={handleDateSave} disabled={!startDate || !endDate}>
+              Save Dates
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }
@@ -590,8 +626,14 @@ function CartItemCard({
               <h3 className="font-semibold text-slate-900 truncate">{item.garment_name}</h3>
               <p className="text-sm text-slate-500">SKU: {item.garment_sku}</p>
             </div>
-            <Badge className={item.garment?.status === "AVAILABLE" ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-700"}>
-              {item.garment?.status || "Available"}
+            <Badge className={
+              ["MAINTENANCE", "RETIRED", "DRY_CLEANING"].includes(item.garment?.status || "")
+                ? "bg-slate-100 text-slate-700"
+                : "bg-green-100 text-green-700"
+            }>
+              {["MAINTENANCE", "RETIRED", "DRY_CLEANING"].includes(item.garment?.status || "")
+                ? item.garment.status
+                : "Available"}
             </Badge>
           </div>
 
