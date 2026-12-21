@@ -70,7 +70,7 @@ export const endpoints = {
     update: (id: string, data: any) => api.patch(`/bookings/${id}`, data),
     cancel: (id: string) => api.delete(`/bookings/${id}`),
     checkConflicts: (data: { garment_id: string; start_date: string; end_date: string }) =>
-      api.post("/bookings/check-conflicts", data),
+      api.post("/bookings/check-conflicts", null, { params: data }),
   },
 
   // Garment Events

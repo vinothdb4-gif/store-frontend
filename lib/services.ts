@@ -95,7 +95,7 @@ export const bookingService = {
   update: (id: string, data: Partial<Booking>) => api.patch<Booking>(`/bookings/${id}`, data),
   cancel: (id: string) => api.delete(`/bookings/${id}`),
   checkConflicts: (data: { garment_id: string; start_date: string; end_date: string }) =>
-    api.post<BookingConflictResponse>("/bookings/check-conflicts", data),
+    api.post<BookingConflictResponse>("/bookings/check-conflicts", null, { params: data }),
 };
 
 // Garment Events
