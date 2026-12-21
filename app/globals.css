@@ -485,3 +485,426 @@ tr:hover td {
     transform: none !important;
   }
 }
+
+/* ============================================================
+   Interactive 3D & user-engagement layer
+   ============================================================ */
+
+/* Pointer-tracked 3D tilt + moving glare (driven by TiltEnhancer) */
+.card-3d,
+.hero-stat,
+[data-tilt] {
+  --rx: 0deg;
+  --ry: 0deg;
+  transform-style: preserve-3d;
+}
+
+:is(.card-3d, .hero-stat, [data-tilt]).is-tilting {
+  transition: transform 0.14s ease-out, box-shadow 0.35s ease, border-color 0.35s ease;
+  transform: perspective(1100px) translateY(-8px) rotateX(var(--rx)) rotateY(var(--ry)) scale(1.015);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    -14px 34px 65px -34px rgba(15, 23, 42, 0.5),
+    14px 60px 100px -50px rgba(79, 70, 229, 0.6);
+  z-index: 3;
+}
+
+.card-3d.is-tilting::after {
+  opacity: 0.75;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.6),
+    transparent 46%
+  );
+}
+
+/* Hero spotlight + pointer parallax */
+.hero-3d[data-parallax] {
+  --px: 0;
+  --py: 0;
+  --mx: 50%;
+  --my: 35%;
+}
+
+.hero-spotlight {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    560px circle at var(--mx, 50%) var(--my, 35%),
+    rgba(196, 181, 253, 0.24),
+    transparent 68%
+  );
+}
+
+.hero-3d[data-parallax] .hero-orb,
+.hero-3d[data-parallax] .float-3d {
+  translate: calc(var(--px, 0) * 64px * var(--depth, 1)) calc(var(--py, 0) * 44px * var(--depth, 1));
+  transition: translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hero-orb-1 {
+  --depth: 1.1;
+}
+
+.hero-orb-2 {
+  --depth: 0.8;
+}
+
+.hero-orb-3 {
+  --depth: 1.4;
+}
+
+/* Floating decorative 3D shapes */
+.scene-3d {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  perspective: 900px;
+}
+
+.float-3d {
+  position: absolute;
+  display: block;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.float-3d.shape-ring {
+  --depth: 1.2;
+  width: 132px;
+  height: 132px;
+  top: 14%;
+  right: 6%;
+  border-radius: 50%;
+  border: 12px solid rgba(196, 181, 253, 0.55);
+  box-shadow:
+    0 0 44px rgba(139, 92, 246, 0.55),
+    inset 0 0 26px rgba(59, 130, 246, 0.45);
+  animation: ring-3d 12s linear infinite;
+}
+
+.float-3d.shape-cube {
+  --depth: 1.5;
+  width: 82px;
+  height: 82px;
+  top: 20%;
+  left: 5%;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(167, 139, 250, 0.95), rgba(59, 130, 246, 0.65));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    24px 30px 50px -22px rgba(2, 6, 23, 0.8);
+  animation: cube-3d 10s ease-in-out infinite;
+}
+
+.float-3d.shape-sphere {
+  --depth: 0.9;
+  width: 62px;
+  height: 62px;
+  right: 15%;
+  bottom: 15%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 28%, #ffffff 0%, #f9a8d4 24%, #a855f7 60%, #312e81 100%);
+  box-shadow:
+    16px 22px 40px -16px rgba(2, 6, 23, 0.85),
+    inset -8px -10px 20px rgba(23, 14, 66, 0.55);
+  animation: sphere-3d 8s ease-in-out infinite;
+}
+
+.float-3d.shape-pill {
+  --depth: 1.3;
+  width: 92px;
+  height: 36px;
+  left: 12%;
+  bottom: 18%;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.9), rgba(99, 102, 241, 0.75));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    18px 22px 40px -20px rgba(2, 6, 23, 0.85);
+  animation: pill-3d 9.5s ease-in-out infinite;
+  animation-delay: -2s;
+}
+
+@keyframes ring-3d {
+  0% {
+    transform: rotateX(22deg) rotateY(0deg);
+  }
+  50% {
+    transform: rotateX(22deg) rotateY(180deg);
+  }
+  100% {
+    transform: rotateX(22deg) rotateY(360deg);
+  }
+}
+
+@keyframes cube-3d {
+  0%,
+  100% {
+    transform: translateY(0) rotate3d(1, 1, 0.4, 32deg);
+  }
+  50% {
+    transform: translateY(-22px) rotate3d(1, 1, 0.4, 52deg);
+  }
+}
+
+@keyframes sphere-3d {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-18px) scale(1.06);
+  }
+}
+
+@keyframes pill-3d {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-10deg);
+  }
+  50% {
+    transform: translateY(-16px) rotate(8deg);
+  }
+}
+
+/* Occasion picker chips in hero */
+.occasion-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 9999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(12px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 10px 20px -14px rgba(2, 6, 23, 0.9);
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.occasion-chip:hover {
+  transform: translateY(-3px) scale(1.04);
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 16px 28px -14px rgba(124, 58, 237, 0.8);
+}
+
+.occasion-chip:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Scroll cue */
+.scroll-cue {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 2.75rem;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: color 0.25s ease;
+}
+
+.scroll-cue:hover {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.scroll-cue-mouse {
+  display: flex;
+  justify-content: center;
+  width: 24px;
+  height: 38px;
+  padding-top: 6px;
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.scroll-cue-dot {
+  width: 4px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #ffffff;
+  animation: scroll-cue 1.7s ease-in-out infinite;
+}
+
+@keyframes scroll-cue {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+}
+
+/* Progress bar inside 3D stat tiles */
+.stat-bar {
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(2, 6, 23, 0.5);
+}
+
+.stat-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #a855f7, #38bdf8);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+  transition: width 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Numbered 3D step tokens */
+.step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 1rem;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: #ffffff;
+  background: linear-gradient(135deg, #7c3aed, #4f46e5 55%, #2563eb);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 14px 26px -12px rgba(79, 70, 229, 0.85),
+    0 4px 0 rgba(49, 46, 129, 0.9);
+  transform: translateZ(30px);
+}
+
+/* Scroll reveal (enabled only after JS mounts) */
+.reveal-ready [data-reveal] {
+  transition:
+    opacity 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal-ready [data-reveal]:not(.is-visible) {
+  opacity: 0;
+  transform: translateY(26px);
+}
+
+.reveal-delay-1 {
+  --reveal-delay: 110ms;
+}
+
+.reveal-delay-2 {
+  --reveal-delay: 220ms;
+}
+
+.reveal-delay-3 {
+  --reveal-delay: 330ms;
+}
+
+/* Floating back-to-top button */
+.back-to-top {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 1rem;
+  color: #ffffff;
+  background: linear-gradient(135deg, #7c3aed, #4f46e5 55%, #2563eb);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 18px 34px -14px rgba(79, 70, 229, 0.85);
+  opacity: 0;
+  transform: translateY(16px) scale(0.9);
+  pointer-events: none;
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.3s ease;
+}
+
+.back-to-top.is-visible {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.back-to-top:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 24px 40px -14px rgba(79, 70, 229, 0.95);
+}
+
+.back-to-top:active {
+  transform: translateY(0) scale(0.96);
+}
+
+@media (max-width: 640px) {
+  .float-3d.shape-ring {
+    width: 84px;
+    height: 84px;
+    border-width: 8px;
+    top: 4%;
+    right: -18px;
+  }
+
+  .float-3d.shape-cube {
+    width: 56px;
+    height: 56px;
+    left: -12px;
+    top: 10%;
+  }
+
+  .float-3d.shape-sphere {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float-3d,
+  .scroll-cue-dot,
+  .back-to-top {
+    animation: none !important;
+  }
+
+  :is(.card-3d, .hero-stat, [data-tilt]).is-tilting {
+    transform: none !important;
+  }
+
+  .hero-3d[data-parallax] .hero-orb,
+  .hero-3d[data-parallax] .float-3d {
+    translate: none !important;
+  }
+
+  .back-to-top {
+    transition: none !important;
+  }
+}

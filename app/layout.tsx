@@ -3,6 +3,9 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 import { Header } from "@/components/ui/Header";
+import { TiltEnhancer } from "@/components/ui/TiltEnhancer";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
+import { BackToTop } from "@/components/ui/BackToTop";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
@@ -31,11 +34,14 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen font-sans">
         <Providers>
+          <TiltEnhancer />
+          <ScrollReveal />
           <Header />
           <main className="min-h-[calc(100vh-80px)]">
             {children}
           </main>
           <Footer />
+          <BackToTop />
         </Providers>
       </body>
     </html>
