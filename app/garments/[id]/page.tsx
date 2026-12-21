@@ -122,7 +122,11 @@ export default function GarmentDetailPage({ params }: GarmentDetailPageProps) {
   const total = subtotal + deliveryFee;
 
   const isThrift = garment?.lifecycle_state === "CONVERTED_TO_THRIFT_SALE";
-  const isAvailableForRental = garment?.status === "AVAILABLE" || garment?.lifecycle_state === "AVAILABLE_IN_STORE";
+  // A garment that is currently rented or reserved can still be booked for
+  // other dates; only states that take it out of circulation block bookings.
+  // Date conflicts are handled by the availability check below.
+  const rentalBlockedStatuses = ["MAINTENANCE", "RETIRED", "DRY_CLEANING"];
+  const isAvailableForRental = !!garment && !rentalBlockedStatuses.includes(garment.status);
 
   if (loading) {
     return (
