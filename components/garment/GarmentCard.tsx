@@ -24,7 +24,8 @@ export function GarmentCard({
   onQuickBook,
   className = "",
 }: GarmentCardProps) {
-  const isAvailable = garment.status === "AVAILABLE" || garment.lifecycle_state === "AVAILABLE_IN_STORE";
+  const isBlocked = ["MAINTENANCE", "RETIRED", "DRY_CLEANING"].includes(garment.status);
+  const isAvailable = !isBlocked;
   const isThrift = garment.lifecycle_state === "CONVERTED_TO_THRIFT_SALE";
   const thriftPrice = (() => {
     if (!isThrift) return null;
@@ -167,7 +168,7 @@ export function GarmentCard({
               <StatusBadge status={garment.status} size="sm" />
             </div>
           )}
-          {!isAvailable && !isThrift && (
+          {isBlocked && !isThrift && (
             <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
               <span className="text-white font-medium px-3 py-1 rounded bg-red-600">
                 Unavailable

@@ -589,7 +589,11 @@ function CartItemCard({
   onEditDates: () => void;
   updating: boolean;
 }) {
-  const isAvailable = item.garment?.status === "AVAILABLE" || item.garment?.lifecycle_state === "AVAILABLE_IN_STORE";
+  // A rented/reserved garment is still bookable for other dates; only states
+  // that take it out of circulation make items unavailable.
+  const isAvailable =
+    !!item.garment &&
+    !["MAINTENANCE", "RETIRED", "DRY_CLEANING"].includes(item.garment?.status || "");
   const isThrift = item.garment?.lifecycle_state === "CONVERTED_TO_THRIFT_SALE";
 
   return (

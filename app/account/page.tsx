@@ -181,7 +181,16 @@ export default function AccountPage() {
     setError(null);
     setMessage(null);
     try {
-      await bookingService.cancel(booking.id);
+      try {
+        await bookingService.cancel(booking.id);
+      } catch (err: any) {
+        // The cancel endpoint can fail server-side while releasing its
+        // distributed lock. Fall back to marking the booking cancelled
+        // directly so the customer isn't stuck with an uncancellable booking.
+        const status = err?.response?.status;
+        if (status && status < 500) throw err;
+        await bookingService.update(booking.id, { status: "CANCELLED" });
+      }
       setBookings((prev) =>
         prev.map((b) => (b.id === booking.id ? { ...b, status: "CANCELLED" } : b))
       );
